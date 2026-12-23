@@ -19,8 +19,8 @@ Prices use `PriceSpecification/v2.1`, payment `Payment/v2.0` and support contact
 | Quote | `03_select` -> `04_on_select` | The CPO selects the AMC for 10 chargers (`coveredResourceIds`) and gets a quote: 1,80,000 INR plus 18% GST = 2,12,400 INR. |
 | Terms | `05_init` -> `06_on_init` | GridCare adds an invoice link; payment is pending. |
 | Contract | `07_confirm` -> `08_on_confirm` | The contract is `ACTIVE`. Its id is the `orderId` for later tickets. |
-| Raise a fault | `09_support` -> `10_on_support` | Charger 01 sends an OCPP 1.6J StatusNotification `GroundFailure`. The CPO raises it with `descriptor.code: GROUND_FAULT`; GridCare opens ticket `OMT-2026-000184` with SLA deadlines. |
-| Track | `11_on_status` | Unsolicited: the ticket is a `performance[]` entry, `IN_PROGRESS`, technician on site. |
+| Raise a fault | `09_support` -> `10_on_support` | Charger 01 sends an OCPP 1.6J StatusNotification `GroundFailure`. The CPO raises it with `descriptor.code: GROUND_FAULT`; GridCare acknowledges with ticket `OMT-2026-000184` and SLA deadlines in the support descriptor. |
+| Track | `11_on_status` | Unsolicited: the structured ticket is a `performance[]` entry, `IN_PROGRESS`, technician on site. |
 | Close | `12_on_status` | Unsolicited: part replaced, ticket `CLOSED` with resolution and full history. |
 
 ## Conventions
@@ -41,5 +41,5 @@ Every file passes:
 
 ## Open points
 
-- LTS `Support` has no attributes slot, so the raw fault (resource id, OCPP code) travels in `support.descriptor` as text until the provider returns the structured ticket. See [beckn/DEG#505](https://github.com/beckn/DEG/issues/505).
+- LTS `Support` has no attributes slot, so `support` carries the raw fault in `support.descriptor` as text and `on_support` carries the ticket reference in `support.descriptor`; the structured ticket follows in `on_status` as a `Contract.performance[]` entry. See [beckn/DEG#505](https://github.com/beckn/DEG/issues/505).
 - The discover filter uses nested RFC 9535 filters on arrays (`coveredResourceTypes[?(@ == 'EV_CHARGER')]`); it has not yet been run against the discovery service.
